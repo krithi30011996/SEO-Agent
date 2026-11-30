@@ -1,6 +1,6 @@
 {
   "name": "seo-rank-tracker-agent-skill",
-  "version": "1.0.0",
+  "version": "1.1.1",
   "description": "Standalone AI Agent Skill for SEO website auditing, issue detection, and ranking tracking on the Agensi marketplace.",
   "type": "module",
   "main": "src/index.js",

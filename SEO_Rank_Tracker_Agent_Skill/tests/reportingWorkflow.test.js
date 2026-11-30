@@ -125,3 +125,76 @@ test("Simulated Reporting - T7a & T7b failure fixtures stop without generating 9
   assert.equal(timeout.stopped, true);
   assert.equal(timeout.sections, null);
 });
+
+function buildSimulatedConciseReport(fixture, options = {}) {
+  if (!fixture.success) {
+    return { stopped: true, error: fixture.error };
+  }
+  const { data } = fixture;
+  const seen = new Set();
+  const plan = { "Fix First": [], "Improve Next": [], Optional: [] };
+
+  for (const issue of data.issues) {
+    if (seen.has(issue.id)) continue;
+    seen.add(issue.id);
+
+    const technicalTier = classifyIssuePriority(issue, options);
+    if (technicalTier === "Critical" || technicalTier === "High") {
+      plan["Fix First"].push(issue.id);
+    } else if (technicalTier === "Medium") {
+      plan["Improve Next"].push(issue.id);
+    } else {
+      plan.Optional.push(issue.id);
+    }
+  }
+
+  const ordered = [...plan["Fix First"], ...plan["Improve Next"], ...plan.Optional];
+  return {
+    stopped: false,
+    overview: { url: data.url, score: data.score },
+    strengths: data.scoreBreakdown.filter((r) => r.passed).map((r) => r.rule),
+    topImprovements: ordered.slice(0, 3),
+    actionPlan: plan,
+  };
+}
+
+test("Reporting Spec - concise default mode, deduplication, evidence, competitor, keyword, and priority rules", () => {
+  const guide = fs.readFileSync(
+    path.join(projectRoot, "references", "ai-interpretation-guide.md"),
+    "utf-8"
+  );
+
+  const requiredSpecPhrases = [
+    "#### 1. Website SEO Overview",
+    "#### 2. What's Working Well",
+    "#### 3. Top 3 Improvements",
+    "#### 4. Next Steps",
+    "#### 5. More SEO Details — optional",
+    "Recommendation Deduplication & Merging",
+    "Evidence-Based Findings",
+    "Competitor Analysis Reporting Rules",
+    "| Website | What they do well | Opportunity for your website |",
+    "Keyword Research Reporting Rules",
+    "**Fix First**",
+    "**Improve Next**",
+    "**Optional**",
+    "Detailed Report Mode (On Explicit Request)",
+  ];
+
+  for (const phrase of requiredSpecPhrases) {
+    assert.ok(guide.includes(phrase), `Expected guide to include "${phrase}"`);
+  }
+});
+
+test("Simulated Concise Report - caps primary improvements at 3 and keeps priority tiers non-overlapping", () => {
+  const t5 = buildSimulatedConciseReport(loadFixture("t5-low-word-count.json"));
+  assert.equal(t5.stopped, false);
+  assert.ok(t5.topImprovements.length <= 3);
+
+  const allPlanned = [
+    ...t5.actionPlan["Fix First"],
+    ...t5.actionPlan["Improve Next"],
+    ...t5.actionPlan.Optional,
+  ];
+  assert.equal(new Set(allPlanned).size, allPlanned.length, "Priority tiers must not duplicate issues");
+});

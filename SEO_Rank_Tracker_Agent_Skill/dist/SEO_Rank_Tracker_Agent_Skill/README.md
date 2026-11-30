@@ -24,7 +24,7 @@ Traditional SEO web applications require a running backend server, database pers
 3. **Competitor SEO Comparison (`scripts/competitor-analysis.js`)**:
    - Compares a target URL against 1–5 competitor URLs on observable HTML/HTTP metrics and highlights concrete on-page opportunities.
 4. **AI Interpretation & Reporting Layer (`SKILL.md` + `references/ai-interpretation-guide.md`)**:
-   - Guides the Agensi host AI to produce a structured **9-section report (A–I)**: **Audit Snapshot**, **Page Understanding**, **What Is Working Well**, **Priority Issues (`Critical`/`High`/`Medium`/`Low`)**, **Copy-Ready SEO Improvements**, **Internal Linking Recommendations**, **Image Optimization**, **Final On-Page SEO Checklist**, and **Limitations and Unknowns**.
+   - Guides the Agensi host AI to deliver a concise, plain-English **Default Report** (`Website SEO Overview`, `What's Working Well`, `Top 3 Improvements`, `Next Steps` [`Fix First` / `Improve Next` / `Optional`], and `More SEO Details — optional`), while preserving the full **9-section Detailed Report (A–I)** on request, plus dedicated competitor and keyword presentation guardrails.
    - Supports optional, task-driven Agensi skill discovery via `references/agensi-skill-discovery.md` with strict payment consent, authentication, and prompt-injection precedence rules.
 
 ---

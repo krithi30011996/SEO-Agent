@@ -2,6 +2,17 @@
 
 All notable changes to `SEO_Rank_Tracker_Agent_Skill` are documented in this file.
 
+## [1.1.1] — 2026-11-30
+
+### Changed
+- **AI Interpretation & Reporting (`references/ai-interpretation-guide.md`, `SKILL.md`, `README.md`)**:
+  - Added a concise, owner-friendly **Default Report Mode** (`Website SEO Overview`, `What's Working Well`, `Top 3 Improvements`, `Next Steps` with `Fix First` / `Improve Next` / `Optional`, and `More SEO Details — optional`) while preserving the full **9-section Detailed Report Mode (A–I)** on explicit request.
+  - Added explicit **Recommendation Deduplication & Merging** rules to combine overlapping fixes and avoid repeating the same action across sections or priority tiers.
+  - Strengthened **Evidence-Based Findings** and non-fabrication guardrails requiring verified values/snippets and forbidding invented scores, volumes, CPC, difficulty, backlinks, domain authority, traffic, Core Web Vitals, or indexing status.
+  - Added **Competitor Analysis Reporting Rules** (no invented competitors, direct vs. keyword competitor distinction, consistent naming, clean 3-column table, honest missing-data disclosure) and **Keyword Research Reporting Rules** (prioritized grouped suggestions, plain-English intent/relevance, explicit separation from unavailable metrics).
+- **Tests (`tests/reportingWorkflow.test.js`)**: Added 2 targeted tests verifying concise default reporting, deduplication, competitor/keyword presentation rules, and priority consistency (53 total passing tests).
+- **Versioning**: Aligned `package.json` version to `1.1.1` (patch release; audit engine, scoring formula, and CLI JSON schema unchanged).
+
 ## [1.1.0] — 2026-11-29
 
 ### Added

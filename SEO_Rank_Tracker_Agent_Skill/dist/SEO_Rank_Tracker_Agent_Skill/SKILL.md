@@ -34,10 +34,13 @@ Follow these steps whenever this skill is invoked:
    *(Omit `--json` for human-readable Markdown CLI output.)*
 3. **Parse the JSON Output**: Read `{ "success": boolean, "data" | "error": ... }`.
 4. **Stop Immediately on Failure**: If `"success": false`, report the exact `error` message to the user and **stop**. Never fabricate SEO scores, metrics, or findings, and never suggest bypassing SSRF/security checks.
-5. **Load Interpretation Rules**: For Website SEO Audits, read `references/ai-interpretation-guide.md` and follow its prioritization (`Critical` / `High` / `Medium` / `Low`), 9-section report format (**A–I**), and guardrails.
+5. **Load Interpretation Rules**: Read `references/ai-interpretation-guide.md` and follow its reporting rules:
+   - **Default Mode (Concise & Owner-Friendly)**: Use simple English, merge overlapping recommendations, cite verified evidence snippets, and present **1. Website SEO Overview**, **2. What's Working Well**, **3. Top 3 Improvements** (with Issue, Why it matters, How to fix it, Example), **4. Next Steps** (**Fix First** / **Improve Next** / **Optional**), and **5. More SEO Details — optional**.
+   - **Detailed Mode (On Request)**: Switch to the full **9-section technical report (A–I)** (`Critical` / `High` / `Medium` / `Low`) when the user asks for a full SEO audit, detailed technical report, comprehensive keyword analysis, competitor comparison, or expert-level analysis.
 6. **Interpret Verified Data in Context**:
    - Account for `hasSpaRootShell` + low `wordCount`, HTTP `>= 400` error pages, and intentional vs. unclear `noindex`.
-   - For Keyword Research and Competitor Analysis, clearly surface `unavailableMetrics` (no live search volume, keyword difficulty, CPC, backlinks, domain authority, or Google rank positions).
+   - For **Keyword Research**, present the most relevant grouped suggestions first with plain-English intent/relevance, and clearly surface `unavailableMetrics` without fabricating volume, CPC, difficulty, or rank positions.
+   - For **Competitor Analysis**, never invent competitors, distinguish direct business vs. keyword competitors, use consistent names and clean tables (`| Website | What they do well | Opportunity for your website |`), and disclose limitations when data is incomplete.
 7. **Enforce Truthfulness Guardrails**: Never invent metrics, never claim Google penalties without evidence, never promise ranking improvements, and always separate verified facts from interpretations and suggestions.
 
 ## Optional External Skill Discovery (Agensi MCP)
@@ -57,6 +60,6 @@ When specialized external SEO expertise would materially help (and an authentica
 - **No External SEO/SERP APIs**: Does not measure live Google rankings, search volume, CPC, keyword difficulty, backlinks, domain authority, or Core Web Vitals.
 
 ## References
-- `references/ai-interpretation-guide.md` — AI interpretation rules, prioritization, 9-section report format (A–I), error handling, and SEO guardrails.
+- `references/ai-interpretation-guide.md` — AI interpretation rules, concise default report, 9-section detailed report (A–I), competitor & keyword presentation rules, error handling, and SEO guardrails.
 - `references/seo-scoring-criteria.md` — Exact rule weights, thresholds, and severity definitions.
 - `references/agensi-skill-discovery.md` — Optional Agensi MCP discovery, fresh loading, payment consent, auth, and safety precedence rules.
