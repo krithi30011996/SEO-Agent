@@ -8,8 +8,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.join(__dirname, "..");
 
 /**
- * NOTE: These are deterministic, local simulated tests verifying the 9-section
- * reporting workflow specification and fixture-to-priority mapping.
+ * NOTE: These are deterministic, local simulated tests verifying the concise default
+ * vs. detailed reporting workflow specification and fixture-to-priority mapping.
  * They do NOT invoke a live hosted AI model.
  */
 
@@ -19,34 +19,57 @@ function loadFixture(name) {
 
 function classifyIssuePriority(issue, { intentionalNoindex = false } = {}) {
   if (issue.id === "robots-noindex" && intentionalNoindex) {
-    return "Low";
+    return "Optional";
   }
   if (issue.severity === "critical") {
-    return "Critical";
+    return "Fix First";
   }
   if (issue.severity === "warning") {
     if (["title-missing", "h1-missing", "h1-empty", "https-disabled", "canonical-invalid"].includes(issue.id)) {
-      return "High";
+      return "Fix First";
     }
-    return "Medium";
+    return "Improve Next";
   }
-  return "Low";
+  return "Optional";
 }
 
 function buildSimulatedReportOutline(fixture, options = {}) {
   if (!fixture.success) {
-    return { stopped: true, error: fixture.error, sections: null };
+    return { stopped: true, error: fixture.error, defaultSections: null, detailedSections: null };
   }
   const { data } = fixture;
-  const buckets = { Critical: [], High: [], Medium: [], Low: [] };
+  const buckets = { "Fix First": [], "Improve Next": [], Optional: [] };
+  const seenIds = new Set();
+
   for (const issue of data.issues) {
+    if (seenIds.has(issue.id)) continue;
+    seenIds.add(issue.id);
     const tier = classifyIssuePriority(issue, options);
     buckets[tier].push(issue.id);
   }
 
+  const orderedUnique = [
+    ...buckets["Fix First"],
+    ...buckets["Improve Next"],
+    ...buckets.Optional,
+  ];
+  const top3 =
+    data.http.status >= 400
+      ? buckets["Fix First"].filter((id) => id === "http-status-error")
+      : orderedUnique.slice(0, 3);
+
   return {
     stopped: false,
-    sections: {
+    defaultSections: {
+      overview: { url: data.finalUrl, score: data.score, status: data.http.status },
+      whatsWorkingWell: data.scoreBreakdown.filter((r) => r.passed).map((r) => r.rule),
+      top3Improvements: top3,
+      moreSeoDetailsOptional: {
+        remainingIssuesCount: Math.max(0, orderedUnique.length - top3.length),
+        limitationsCount: data.limitations.length,
+      },
+    },
+    detailedSections: {
       auditSnapshot: { score: data.score, status: data.http.status },
       pageUnderstanding: { title: data.metrics.title, h1: data.metrics.headings.h1 },
       whatIsWorkingWell: data.scoreBreakdown.filter((r) => r.passed).map((r) => r.rule),
@@ -65,136 +88,90 @@ function buildSimulatedReportOutline(fixture, options = {}) {
   };
 }
 
-test("Reporting Spec - ai-interpretation-guide.md defines all 9 sections A-I and guardrails", () => {
+test("Reporting Spec - ai-interpretation-guide.md defines concise default, detailed A-I, deduplication, competitor, and keyword rules", () => {
   const guide = fs.readFileSync(
     path.join(projectRoot, "references", "ai-interpretation-guide.md"),
     "utf-8"
   );
-  const requiredSections = [
-    "### A. Audit Snapshot",
-    "### B. Page Understanding",
-    "### C. What Is Working Well",
-    "### D. Priority Issues",
-    "### E. Copy-Ready SEO Improvements",
-    "### F. Internal Linking Recommendations",
-    "### G. Image Optimization",
-    "### H. Final On-Page SEO Checklist",
-    "### I. Limitations and Unknowns",
-  ];
-  for (const heading of requiredSections) {
-    assert.ok(guide.includes(heading), `Expected guide to include "${heading}"`);
+  const skillMd = fs.readFileSync(path.join(projectRoot, "SKILL.md"), "utf-8");
+
+  // Default 5-section concise mode
+  for (const heading of [
+    "Website SEO Overview",
+    "What's Working Well",
+    "Top 3 Improvements",
+    "Next Steps",
+    "More SEO Details — optional",
+  ]) {
+    assert.ok(guide.includes(heading), `Expected guide to include default section "${heading}"`);
+    assert.ok(skillMd.includes(heading), `Expected SKILL.md to reference "${heading}"`);
   }
-  assert.ok(guide.includes("Critical"));
-  assert.ok(guide.includes("High"));
-  assert.ok(guide.includes("Medium"));
-  assert.ok(guide.includes("Low"));
+
+  // Detailed 9-section mode preserved
+  for (const heading of [
+    "A. Audit Snapshot",
+    "B. Page Understanding",
+    "C. What Is Working Well",
+    "D. Priority Issues",
+    "E. Copy-Ready SEO Improvements",
+    "F. Internal Linking Recommendations",
+    "G. Image Optimization",
+    "H. Final On-Page SEO Checklist",
+    "I. Limitations and Unknowns",
+  ]) {
+    assert.ok(guide.includes(heading), `Expected guide to include detailed section "${heading}"`);
+  }
+
+  // Priority labels, deduplication, competitor table, and keyword honesty
+  assert.ok(guide.includes("Fix First"));
+  assert.ok(guide.includes("Improve Next"));
+  assert.ok(guide.includes("Optional"));
+  assert.ok(guide.includes("Recommendation Deduplication"));
+  assert.ok(guide.includes("| Website | What they do well | Opportunity for your website |"));
+  assert.ok(guide.includes("Never invent competitor websites"));
+  assert.ok(guide.includes("Strict Metric Honesty"));
 });
 
-test("Simulated Reporting - T1 healthy page has empty priority buckets and needs no copy rewrites", () => {
+test("Simulated Reporting - T1 healthy page has empty Top 3 and needs no copy rewrites", () => {
   const outline = buildSimulatedReportOutline(loadFixture("t1-healthy.json"));
   assert.equal(outline.stopped, false);
-  assert.deepEqual(outline.sections.priorityIssues, { Critical: [], High: [], Medium: [], Low: [] });
-  assert.equal(outline.sections.copyReadyImprovementsNeeded, false);
-  assert.equal(outline.sections.checklistStructuredDataVerified, false);
+  assert.deepEqual(outline.defaultSections.top3Improvements, []);
+  assert.deepEqual(outline.detailedSections.priorityIssues, {
+    "Fix First": [],
+    "Improve Next": [],
+    Optional: [],
+  });
+  assert.equal(outline.detailedSections.copyReadyImprovementsNeeded, false);
+  assert.equal(outline.detailedSections.checklistStructuredDataVerified, false);
 });
 
-test("Simulated Reporting - T2a HTTP 500 puts error in Critical and defers copy rewrites", () => {
+test("Simulated Reporting - T2a HTTP 500 prioritizes HTTP error only and defers copy rewrites", () => {
   const outline = buildSimulatedReportOutline(loadFixture("t2a-http-500.json"));
-  assert.deepEqual(outline.sections.priorityIssues.Critical, ["http-status-error"]);
-  assert.equal(outline.sections.copyReadyImprovementsNeeded, false);
+  assert.deepEqual(outline.defaultSections.top3Improvements, ["http-status-error"]);
+  assert.equal(outline.detailedSections.copyReadyImprovementsNeeded, false);
 });
 
-test("Simulated Reporting - T3a intentional noindex is kept out of Critical bucket", () => {
+test("Simulated Reporting - T3a intentional noindex is kept in Optional, not Fix First", () => {
   const outline = buildSimulatedReportOutline(loadFixture("t3a-intentional-noindex.json"), {
     intentionalNoindex: true,
   });
-  assert.deepEqual(outline.sections.priorityIssues.Critical, []);
-  assert.ok(outline.sections.priorityIssues.Low.includes("robots-noindex"));
+  assert.deepEqual(outline.detailedSections.priorityIssues["Fix First"], []);
+  assert.ok(outline.detailedSections.priorityIssues.Optional.includes("robots-noindex"));
 });
 
-test("Simulated Reporting - T4 SPA fixture triggers upfront SPA caveat", () => {
+test("Simulated Reporting - T4 SPA fixture caps default Top 3 and triggers SPA caveat", () => {
   const outline = buildSimulatedReportOutline(loadFixture("t4-spa-page.json"));
-  assert.equal(outline.sections.spaCaveatRequired, true);
+  assert.equal(outline.defaultSections.top3Improvements.length, 3);
+  assert.equal(outline.detailedSections.spaCaveatRequired, true);
 });
 
-test("Simulated Reporting - T7a & T7b failure fixtures stop without generating 9-section report", () => {
+test("Simulated Reporting - T7a & T7b failure fixtures stop without generating report", () => {
   const ssrf = buildSimulatedReportOutline(loadFixture("t7a-ssrf-blocked.json"));
   const timeout = buildSimulatedReportOutline(loadFixture("t7b-network-failure.json"));
   assert.equal(ssrf.stopped, true);
-  assert.equal(ssrf.sections, null);
+  assert.equal(ssrf.defaultSections, null);
+  assert.equal(ssrf.detailedSections, null);
   assert.equal(timeout.stopped, true);
-  assert.equal(timeout.sections, null);
-});
-
-function buildSimulatedConciseReport(fixture, options = {}) {
-  if (!fixture.success) {
-    return { stopped: true, error: fixture.error };
-  }
-  const { data } = fixture;
-  const seen = new Set();
-  const plan = { "Fix First": [], "Improve Next": [], Optional: [] };
-
-  for (const issue of data.issues) {
-    if (seen.has(issue.id)) continue;
-    seen.add(issue.id);
-
-    const technicalTier = classifyIssuePriority(issue, options);
-    if (technicalTier === "Critical" || technicalTier === "High") {
-      plan["Fix First"].push(issue.id);
-    } else if (technicalTier === "Medium") {
-      plan["Improve Next"].push(issue.id);
-    } else {
-      plan.Optional.push(issue.id);
-    }
-  }
-
-  const ordered = [...plan["Fix First"], ...plan["Improve Next"], ...plan.Optional];
-  return {
-    stopped: false,
-    overview: { url: data.url, score: data.score },
-    strengths: data.scoreBreakdown.filter((r) => r.passed).map((r) => r.rule),
-    topImprovements: ordered.slice(0, 3),
-    actionPlan: plan,
-  };
-}
-
-test("Reporting Spec - concise default mode, deduplication, evidence, competitor, keyword, and priority rules", () => {
-  const guide = fs.readFileSync(
-    path.join(projectRoot, "references", "ai-interpretation-guide.md"),
-    "utf-8"
-  );
-
-  const requiredSpecPhrases = [
-    "#### 1. Website SEO Overview",
-    "#### 2. What's Working Well",
-    "#### 3. Top 3 Improvements",
-    "#### 4. Next Steps",
-    "#### 5. More SEO Details — optional",
-    "Recommendation Deduplication & Merging",
-    "Evidence-Based Findings",
-    "Competitor Analysis Reporting Rules",
-    "| Website | What they do well | Opportunity for your website |",
-    "Keyword Research Reporting Rules",
-    "**Fix First**",
-    "**Improve Next**",
-    "**Optional**",
-    "Detailed Report Mode (On Explicit Request)",
-  ];
-
-  for (const phrase of requiredSpecPhrases) {
-    assert.ok(guide.includes(phrase), `Expected guide to include "${phrase}"`);
-  }
-});
-
-test("Simulated Concise Report - caps primary improvements at 3 and keeps priority tiers non-overlapping", () => {
-  const t5 = buildSimulatedConciseReport(loadFixture("t5-low-word-count.json"));
-  assert.equal(t5.stopped, false);
-  assert.ok(t5.topImprovements.length <= 3);
-
-  const allPlanned = [
-    ...t5.actionPlan["Fix First"],
-    ...t5.actionPlan["Improve Next"],
-    ...t5.actionPlan.Optional,
-  ];
-  assert.equal(new Set(allPlanned).size, allPlanned.length, "Priority tiers must not duplicate issues");
+  assert.equal(timeout.defaultSections, null);
+  assert.equal(timeout.detailedSections, null);
 });

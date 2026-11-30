@@ -6,7 +6,7 @@
 
 export const SKILL_METADATA = {
   name: "seo-rank-tracker",
-  version: "1.0.0",
+  version: "1.0.1",
   phase: "Production Ready - Audit, Keyword Research & Competitor Analysis",
 };
 
