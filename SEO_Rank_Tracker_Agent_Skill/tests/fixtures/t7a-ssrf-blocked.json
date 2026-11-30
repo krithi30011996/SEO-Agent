@@ -1,0 +1,4 @@
+{
+  "success": false,
+  "error": "Access to blocked internal hostname \"localhost\" is not permitted."
+}

@@ -1,0 +1,138 @@
+{
+  "success": true,
+  "data": {
+    "schemaVersion": "1.0",
+    "url": "https://spa.example.com",
+    "finalUrl": "https://spa.example.com/",
+    "auditedAt": "2026-11-28T17:00:00.000Z",
+    "http": {
+      "status": 200,
+      "statusText": "OK",
+      "isHttps": true,
+      "redirectCount": 0,
+      "contentType": "text/html; charset=utf-8",
+      "xRobotsTag": null,
+      "fetchTimeMs": 130
+    },
+    "score": 75,
+    "maxScore": 100,
+    "categoryScores": {
+      "technicalSecurity": {
+        "label": "Technical & Security",
+        "score": 25,
+        "maxScore": 25
+      },
+      "indexability": {
+        "label": "Indexability",
+        "score": 22,
+        "maxScore": 25
+      },
+      "onPageSeo": {
+        "label": "On-Page SEO",
+        "score": 12,
+        "maxScore": 30
+      },
+      "contentStructure": {
+        "label": "Content & Structure",
+        "score": 16,
+        "maxScore": 20
+      }
+    },
+    "metrics": {
+      "title": "Example App",
+      "titleLength": 11,
+      "metaDescription": "",
+      "metaDescriptionLength": 0,
+      "canonical": null,
+      "robots": null,
+      "viewport": "width=device-width, initial-scale=1",
+      "hasViewport": true,
+      "htmlLang": "en",
+      "hasSpaRootShell": true,
+      "headings": {
+        "h1": [],
+        "h2": [],
+        "h3": [],
+        "nonEmptyH1Count": 0,
+        "counts": { "h1": 0, "h2": 0, "h3": 0, "h4": 0, "h5": 0, "h6": 0 }
+      },
+      "wordCount": 0,
+      "images": { "total": 0, "withAlt": 0, "emptyAlt": 0, "missingAlt": 0 },
+      "links": { "total": 0, "internal": 0, "external": 0 }
+    },
+    "issues": [
+      {
+        "id": "title-length",
+        "severity": "warning",
+        "category": "On-Page SEO",
+        "message": "Title length is 11 characters (recommended range: 30–60).",
+        "recommendation": "Consider expanding the <title> tag if it does not clearly describe the page topic."
+      },
+      {
+        "id": "meta-description-missing",
+        "severity": "warning",
+        "category": "On-Page SEO",
+        "message": "Missing or empty meta description.",
+        "recommendation": "Add a clear <meta name=\"description\"> summary (roughly 70–160 characters) to improve search snippet presentation."
+      },
+      {
+        "id": "h1-missing",
+        "severity": "warning",
+        "category": "On-Page SEO",
+        "message": "No <h1> heading found on the page.",
+        "recommendation": "Provide a clear, non-empty primary <h1> heading describing the main topic of the page."
+      },
+      {
+        "id": "canonical-missing",
+        "severity": "info",
+        "category": "Indexability",
+        "message": "No <link rel=\"canonical\"> tag found.",
+        "recommendation": "Consider adding a self-referencing canonical tag if this page is accessible via multiple URLs or query parameters."
+      },
+      {
+        "id": "word-count-low",
+        "severity": "info",
+        "category": "Content & Structure",
+        "message": "Extracted 0 visible words from server-returned HTML.",
+        "recommendation": "Low word count is normal for utility, login, or landing pages (or client-rendered SPAs). For informational pages, ensure sufficient helpful content is visible."
+      },
+      {
+        "id": "internal-links-none",
+        "severity": "info",
+        "category": "Content & Structure",
+        "message": "No internal links detected in server-returned HTML.",
+        "recommendation": "Single-page sites may not need internal links, but multi-page sites benefit from internal navigation links to related pages."
+      },
+      {
+        "id": "spa-shell-detected",
+        "severity": "info",
+        "category": "Technical & Security",
+        "message": "Detected an SPA root container (#root, #app, or #__next) with very little server-rendered text.",
+        "recommendation": "This tool inspects server-returned HTML without executing JavaScript. Client-rendered content, headings, and links may be missing from this audit."
+      }
+    ],
+    "scoreBreakdown": [
+      { "category": "Technical & Security", "rule": "HTTP Status", "earned": 15, "max": 15, "passed": true, "detail": "HTTP 200" },
+      { "category": "Technical & Security", "rule": "HTTPS Encryption", "earned": 10, "max": 10, "passed": true, "detail": "HTTPS enabled" },
+      { "category": "Advisory", "rule": "Viewport Meta Tag", "earned": 0, "max": 0, "passed": true, "detail": "width=device-width, initial-scale=1" },
+      { "category": "Indexability", "rule": "Robots Indexability", "earned": 15, "max": 15, "passed": true, "detail": "Indexable by default" },
+      { "category": "Indexability", "rule": "Canonical URL", "earned": 7, "max": 10, "passed": true, "detail": "Not set" },
+      { "category": "On-Page SEO", "rule": "Title Tag", "earned": 10, "max": 15, "passed": false, "detail": "11 chars" },
+      { "category": "On-Page SEO", "rule": "Meta Description", "earned": 2, "max": 8, "passed": false, "detail": "Missing or empty" },
+      { "category": "On-Page SEO", "rule": "Primary H1", "earned": 0, "max": 7, "passed": false, "detail": "0 H1 tags" },
+      { "category": "Content & Structure", "rule": "Image Alt Coverage", "earned": 7, "max": 7, "passed": true, "detail": "No images on page" },
+      { "category": "Content & Structure", "rule": "Heading Structure", "earned": 5, "max": 5, "passed": true, "detail": "H2: 0, H3: 0" },
+      { "category": "Content & Structure", "rule": "Visible Word Count", "earned": 2, "max": 4, "passed": true, "detail": "0 words" },
+      { "category": "Content & Structure", "rule": "Internal Links", "earned": 2, "max": 4, "passed": true, "detail": "0 internal, 0 external" },
+      { "category": "Advisory", "rule": "HTML Language Attribute", "earned": 0, "max": 0, "passed": true, "detail": "lang=\"en\"" },
+      { "category": "Advisory", "rule": "Client-Side Rendering Heuristic", "earned": 0, "max": 0, "passed": false, "detail": "SPA root container with minimal server HTML text" }
+    ],
+    "limitations": [
+      "Analyzes only the initial HTML returned by the server (no JavaScript execution or browser rendering).",
+      "Content, meta tags, or links injected dynamically by client-side JavaScript (SPAs) will not be detected.",
+      "Does not measure Core Web Vitals, Lighthouse rendering performance, or visual layout.",
+      "Single-page audit only; does not crawl other URLs on the domain or fetch robots.txt/sitemap.xml.",
+      "Rule-based heuristic score reflects on-page and technical hygiene, not a prediction of Google search rankings."
+    ]
+  }
+}

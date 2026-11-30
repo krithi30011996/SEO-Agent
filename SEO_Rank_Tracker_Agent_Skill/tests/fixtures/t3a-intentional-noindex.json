@@ -1,0 +1,123 @@
+{
+  "success": true,
+  "data": {
+    "schemaVersion": "1.0",
+    "url": "https://app.example.com/login",
+    "finalUrl": "https://app.example.com/login",
+    "auditedAt": "2026-11-28T17:00:00.000Z",
+    "http": {
+      "status": 200,
+      "statusText": "OK",
+      "isHttps": true,
+      "redirectCount": 0,
+      "contentType": "text/html; charset=utf-8",
+      "xRobotsTag": null,
+      "fetchTimeMs": 160
+    },
+    "score": 69,
+    "maxScore": 100,
+    "categoryScores": {
+      "technicalSecurity": {
+        "label": "Technical & Security",
+        "score": 25,
+        "maxScore": 25
+      },
+      "indexability": {
+        "label": "Indexability",
+        "score": 7,
+        "maxScore": 25
+      },
+      "onPageSeo": {
+        "label": "On-Page SEO",
+        "score": 19,
+        "maxScore": 30
+      },
+      "contentStructure": {
+        "label": "Content & Structure",
+        "score": 18,
+        "maxScore": 20
+      }
+    },
+    "metrics": {
+      "title": "Sign In — Example App",
+      "titleLength": 21,
+      "metaDescription": "",
+      "metaDescriptionLength": 0,
+      "canonical": null,
+      "robots": "noindex, nofollow",
+      "viewport": "width=device-width, initial-scale=1",
+      "hasViewport": true,
+      "htmlLang": "en",
+      "hasSpaRootShell": false,
+      "headings": {
+        "h1": ["Sign in to your account"],
+        "h2": [],
+        "h3": [],
+        "nonEmptyH1Count": 1,
+        "counts": { "h1": 1, "h2": 0, "h3": 0, "h4": 0, "h5": 0, "h6": 0 }
+      },
+      "wordCount": 42,
+      "images": { "total": 1, "withAlt": 1, "emptyAlt": 0, "missingAlt": 0 },
+      "links": { "total": 2, "internal": 2, "external": 0 }
+    },
+    "issues": [
+      {
+        "id": "robots-noindex",
+        "severity": "critical",
+        "category": "Indexability",
+        "message": "Explicit \"noindex\" directive detected in meta robots (\"noindex, nofollow\").",
+        "recommendation": "Search engines will not index this page. Confirm whether \"noindex\" is intentional (e.g., login, admin, or staging page); if this page should rank, remove the noindex directive."
+      },
+      {
+        "id": "title-length",
+        "severity": "warning",
+        "category": "On-Page SEO",
+        "message": "Title length is 21 characters (recommended range: 30–60).",
+        "recommendation": "Consider expanding the <title> tag if it does not clearly describe the page topic."
+      },
+      {
+        "id": "meta-description-missing",
+        "severity": "warning",
+        "category": "On-Page SEO",
+        "message": "Missing or empty meta description.",
+        "recommendation": "Add a clear <meta name=\"description\"> summary (roughly 70–160 characters) to improve search snippet presentation."
+      },
+      {
+        "id": "canonical-missing",
+        "severity": "info",
+        "category": "Indexability",
+        "message": "No <link rel=\"canonical\"> tag found.",
+        "recommendation": "Consider adding a self-referencing canonical tag if this page is accessible via multiple URLs or query parameters."
+      },
+      {
+        "id": "word-count-low",
+        "severity": "info",
+        "category": "Content & Structure",
+        "message": "Extracted 42 visible words from server-returned HTML.",
+        "recommendation": "Low word count is normal for utility, login, or landing pages (or client-rendered SPAs). For informational pages, ensure sufficient helpful content is visible."
+      }
+    ],
+    "scoreBreakdown": [
+      { "category": "Technical & Security", "rule": "HTTP Status", "earned": 15, "max": 15, "passed": true, "detail": "HTTP 200" },
+      { "category": "Technical & Security", "rule": "HTTPS Encryption", "earned": 10, "max": 10, "passed": true, "detail": "HTTPS enabled" },
+      { "category": "Advisory", "rule": "Viewport Meta Tag", "earned": 0, "max": 0, "passed": true, "detail": "width=device-width, initial-scale=1" },
+      { "category": "Indexability", "rule": "Robots Indexability", "earned": 0, "max": 15, "passed": false, "detail": "Blocked (meta robots (\"noindex, nofollow\"))" },
+      { "category": "Indexability", "rule": "Canonical URL", "earned": 7, "max": 10, "passed": true, "detail": "Not set" },
+      { "category": "On-Page SEO", "rule": "Title Tag", "earned": 10, "max": 15, "passed": false, "detail": "21 chars" },
+      { "category": "On-Page SEO", "rule": "Meta Description", "earned": 2, "max": 8, "passed": false, "detail": "Missing or empty" },
+      { "category": "On-Page SEO", "rule": "Primary H1", "earned": 7, "max": 7, "passed": true, "detail": "1 non-empty H1 tag" },
+      { "category": "Content & Structure", "rule": "Image Alt Coverage", "earned": 7, "max": 7, "passed": true, "detail": "1 descriptive, 0 empty alt=\"\"" },
+      { "category": "Content & Structure", "rule": "Heading Structure", "earned": 5, "max": 5, "passed": true, "detail": "H2: 0, H3: 0" },
+      { "category": "Content & Structure", "rule": "Visible Word Count", "earned": 2, "max": 4, "passed": true, "detail": "42 words" },
+      { "category": "Content & Structure", "rule": "Internal Links", "earned": 4, "max": 4, "passed": true, "detail": "2 internal, 0 external" },
+      { "category": "Advisory", "rule": "HTML Language Attribute", "earned": 0, "max": 0, "passed": true, "detail": "lang=\"en\"" }
+    ],
+    "limitations": [
+      "Analyzes only the initial HTML returned by the server (no JavaScript execution or browser rendering).",
+      "Content, meta tags, or links injected dynamically by client-side JavaScript (SPAs) will not be detected.",
+      "Does not measure Core Web Vitals, Lighthouse rendering performance, or visual layout.",
+      "Single-page audit only; does not crawl other URLs on the domain or fetch robots.txt/sitemap.xml.",
+      "Rule-based heuristic score reflects on-page and technical hygiene, not a prediction of Google search rankings."
+    ]
+  }
+}

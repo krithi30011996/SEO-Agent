@@ -1,0 +1,95 @@
+{
+  "success": true,
+  "data": {
+    "schemaVersion": "1.0",
+    "url": "https://example.com/contact",
+    "finalUrl": "https://example.com/contact",
+    "auditedAt": "2026-11-28T17:00:00.000Z",
+    "http": {
+      "status": 200,
+      "statusText": "OK",
+      "isHttps": true,
+      "redirectCount": 0,
+      "contentType": "text/html; charset=utf-8",
+      "xRobotsTag": null,
+      "fetchTimeMs": 175
+    },
+    "score": 98,
+    "maxScore": 100,
+    "categoryScores": {
+      "technicalSecurity": {
+        "label": "Technical & Security",
+        "score": 25,
+        "maxScore": 25
+      },
+      "indexability": {
+        "label": "Indexability",
+        "score": 25,
+        "maxScore": 25
+      },
+      "onPageSeo": {
+        "label": "On-Page SEO",
+        "score": 30,
+        "maxScore": 30
+      },
+      "contentStructure": {
+        "label": "Content & Structure",
+        "score": 18,
+        "maxScore": 20
+      }
+    },
+    "metrics": {
+      "title": "Contact Us — Support, Sales & Office Hours | Example",
+      "titleLength": 51,
+      "metaDescription": "Reach Example Co's support or sales team by email, phone, or contact form. View our Austin office address and weekday support hours.",
+      "metaDescriptionLength": 132,
+      "canonical": "https://example.com/contact",
+      "robots": "index, follow",
+      "viewport": "width=device-width, initial-scale=1",
+      "hasViewport": true,
+      "htmlLang": "en",
+      "hasSpaRootShell": false,
+      "headings": {
+        "h1": ["Contact Us"],
+        "h2": ["Office Location", "Send a Message"],
+        "h3": [],
+        "nonEmptyH1Count": 1,
+        "counts": { "h1": 1, "h2": 2, "h3": 0, "h4": 0, "h5": 0, "h6": 0 }
+      },
+      "wordCount": 95,
+      "images": { "total": 1, "withAlt": 1, "emptyAlt": 0, "missingAlt": 0 },
+      "links": { "total": 4, "internal": 3, "external": 1 }
+    },
+    "issues": [
+      {
+        "id": "word-count-low",
+        "severity": "info",
+        "category": "Content & Structure",
+        "message": "Extracted 95 visible words from server-returned HTML.",
+        "recommendation": "Low word count is normal for utility, login, or landing pages (or client-rendered SPAs). For informational pages, ensure sufficient helpful content is visible."
+      }
+    ],
+    "scoreBreakdown": [
+      { "category": "Technical & Security", "rule": "HTTP Status", "earned": 15, "max": 15, "passed": true, "detail": "HTTP 200" },
+      { "category": "Technical & Security", "rule": "HTTPS Encryption", "earned": 10, "max": 10, "passed": true, "detail": "HTTPS enabled" },
+      { "category": "Advisory", "rule": "Viewport Meta Tag", "earned": 0, "max": 0, "passed": true, "detail": "width=device-width, initial-scale=1" },
+      { "category": "Indexability", "rule": "Robots Indexability", "earned": 15, "max": 15, "passed": true, "detail": "index, follow" },
+      { "category": "Indexability", "rule": "Canonical URL", "earned": 10, "max": 10, "passed": true, "detail": "Self-referencing (https://example.com/contact)" },
+      { "category": "On-Page SEO", "rule": "Title Tag", "earned": 15, "max": 15, "passed": true, "detail": "51 chars" },
+      { "category": "On-Page SEO", "rule": "Meta Description", "earned": 8, "max": 8, "passed": true, "detail": "132 chars" },
+      { "category": "On-Page SEO", "rule": "Primary H1", "earned": 7, "max": 7, "passed": true, "detail": "1 non-empty H1 tag" },
+      { "category": "Content & Structure", "rule": "Image Alt Coverage", "earned": 7, "max": 7, "passed": true, "detail": "1 descriptive, 0 empty alt=\"\"" },
+      { "category": "Content & Structure", "rule": "Heading Structure", "earned": 5, "max": 5, "passed": true, "detail": "H2: 2, H3: 0" },
+      { "category": "Content & Structure", "rule": "Visible Word Count", "earned": 2, "max": 4, "passed": true, "detail": "95 words" },
+      { "category": "Content & Structure", "rule": "Internal Links", "earned": 4, "max": 4, "passed": true, "detail": "3 internal, 1 external" },
+      { "category": "Advisory", "rule": "HTML Language Attribute", "earned": 0, "max": 0, "passed": true, "detail": "lang=\"en\"" }
+    ],
+    "limitations": [
+      "Analyzes only the initial HTML returned by the server (no JavaScript execution or browser rendering).",
+      "Content, meta tags, or links injected dynamically by client-side JavaScript (SPAs) will not be detected.",
+      "Does not measure Core Web Vitals, Lighthouse rendering performance, or visual layout.",
+      "Single-page audit only; does not crawl other URLs on the domain or fetch robots.txt/sitemap.xml.",
+      "Rule-based heuristic score reflects on-page and technical hygiene, not a prediction of Google search rankings."
+    ]
+  }
+}
